@@ -26,4 +26,4 @@ HTML, CSS, Python, Flask, Render
 * Human review: Staff decide whether to reorder.
 
 ## Live Site
-(paste your Render link here later)# stock-pulse
+https://stock-pulse-uszi.onrender.com 
