@@ -1,0 +1,14 @@
+{
+  "items": [
+    {
+      "name": "pen",
+      "quantity": 14,
+      "minimum": 5
+    }
+  ],
+  "log": [
+    "2026-11-28 21:47 - Added item 'pen' with 10 in stock",
+    "2026-11-28 21:47 - OUT: -6 pen",
+    "2026-11-28 21:47 - IN: +10 pen"
+  ]
+}

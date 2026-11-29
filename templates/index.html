@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stock Pulse</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header>
+    <h1>Stock Pulse</h1>
+    <p>Office inventory and stock management</p>
+  </header>
+
+  <main>
+    <!-- Message from the server -->
+    {% if message %}
+      <p class="message {{ kind }}" role="alert">{{ message }}</p>
+    {% endif %}
+
+    <!-- Low stock summary -->
+    {% if low_count > 0 %}
+      <p class="message error" role="alert">
+        Warning: {{ low_count }} item(s) are low on stock. Please review and reorder.
+      </p>
+    {% endif %}
+
+    <!-- Add item form -->
+    <section class="card">
+      <h2>Add a new item</h2>
+      <form action="/add" method="POST" class="form-row">
+        <div>
+          <label for="name">Item name</label>
+          <input type="text" id="name" name="name" required>
+        </div>
+        <div>
+          <label for="quantity">Quantity</label>
+          <input type="number" id="quantity" name="quantity" min="0" required>
+        </div>
+        <div>
+          <label for="minimum">Minimum level</label>
+          <input type="number" id="minimum" name="minimum" min="0" required>
+        </div>
+        <button type="submit">Add item</button>
+      </form>
+    </section>
+
+    <!-- Inventory table -->
+    <section class="card">
+      <h2>Current stock</h2>
+      {% if items %}
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Quantity</th>
+              <th>Minimum</th>
+              <th>Status</th>
+              <th>Log stock in / out</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in items %}
+            <tr class="{{ 'low' if item.quantity <= item.minimum else '' }}">
+              <td>{{ item.name }}</td>
+              <td>{{ item.quantity }}</td>
+              <td>{{ item.minimum }}</td>
+              <td>
+                {% if item.quantity <= item.minimum %}
+                  <strong class="badge-low">LOW STOCK</strong>
+                {% else %}
+                  <span class="badge-ok">OK</span>
+                {% endif %}
+              </td>
+              <td>
+                <form action="/update" method="POST" class="inline-form">
+                  <input type="hidden" name="item_id" value="{{ loop.index0 }}">
+                  <label for="amount{{ loop.index0 }}" class="sr-only">Amount for {{ item.name }}</label>
+                  <input type="number" id="amount{{ loop.index0 }}" name="amount" min="1" value="1" required>
+                  <button type="submit" name="action" value="in">+ In</button>
+                  <button type="submit" name="action" value="out" class="out">- Out</button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+        <p>No items yet. Add your first item above.</p>
+      {% endif %}
+    </section>
+
+    <!-- Activity log -->
+    <section class="card">
+      <h2>Recent activity</h2>
+      {% if log %}
+        <ul>
+          {% for entry in log %}
+            <li>{{ entry }}</li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p>No activity yet.</p>
+      {% endif %}
+    </section>
+  </main>
+
+  <footer>
+    <p>Stock Pulse - Girls to Code 2026</p>
+  </footer>
+</body>
+</html>
